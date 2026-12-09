@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICEC VOTAÇÃO - Oficial V1</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1f4f8;color:#172033}main{max-width:900px;margin:auto}header{background:#17365d;color:#fff;padding:22px;border-radius:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:25px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 9px}.card{background:#fff;padding:19px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0000000c}.muted{color:#64748b;font-size:14px}.status{padding:12px;border-radius:8px;background:#edf3fa;margin:10px 0}.success{color:#17633b}.error{color:#b42318}.closed{background:#fff4e5;color:#8a4b08}.open{background:#e5f6eb;color:#17633b}input,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;font-size:15px}input{border:1px solid #cbd5e1}button{border:0;background:#1d5fa7;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.ballot{border:1px solid #dbe3ed;border-radius:10px;margin:14px 0;overflow:hidden}.ballot-head{background:#edf3fa;padding:14px}.ballot-head p{margin:7px 0 0}.ballot-body{padding:14px}.category{border-top:1px solid #e2e8f0;padding:13px 0}.category:first-child{border-top:0}.rule{font-size:13px;color:#52657a;margin:0 0 10px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px}.choice{display:flex;align-items:flex-start;gap:9px;background:#f7f9fc;border:1px solid #e2e8f0;padding:10px;border-radius:7px;font-size:14px;line-height:1.35}.choice input{width:auto;margin:2px 0 0;flex:0 0 auto}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#d9f2e3;color:#17633b;margin-left:6px}.done{background:#e5f6eb;color:#17633b;padding:9px;border-radius:7px;font-weight:bold;margin-top:10px}.ballot-actions{margin-top:12px}.small{font-size:12px;color:#64748b}.hidden{display:none!important}@media(max-width:600px){body{padding:9px}.card{padding:14px}header{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>ICEC VOTAÇÃO - OFICIAL</h1><div>Área de votação dos membros</div></header>
+<section class="card">
+  <h2>Situação da votação</h2>
+  <div id="electionNotice" class="status">Carregando informações...</div>
+  <p class="muted">Confira as cédulas abaixo. Para registrar seus votos, informe seu código individual. Não é necessário criar conta, informar e-mail ou senha.</p>
+</section>
+<section class="card" id="accessCard">
+  <h2>Acesso do membro</h2>
+  <label for="accessCode">Código individual</label>
+  <input id="accessCode" disabled type="text" maxlength="64" autocomplete="off" autocapitalize="characters" placeholder="Digite seu código individual">
+  <button id="checkBtn" disabled type="button">Validar código</button>
+  <div id="accessMessage" class="muted" aria-live="polite"></div>
+</section>
+<section class="card">
+  <h2>As seis cédulas</h2>
+  <p class="muted">Cada cédula é enviada separadamente. O mesmo código pode ser usado nas seis cédulas, mas somente uma vez em cada uma.</p>
+  <p id="progress" class="muted" aria-live="polite"></p><div id="ballotList">Carregando cédulas...</div>
+</section>
+<footer class="small">ICEC VOTAÇÃO — OFICIAL V1 • Seu código é pessoal. Não o compartilhe com outras pessoas.</footer>
+</main>
+<script>
+const SUPABASE_URL = "https://pgiltkerytqbhwehorai.supabase.co";
+const SUPABASE_KEY = "sb_publishable_qFtb1Gzvg_ghwD7BGCm42g_wIqhDti4";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+let catalog = [];
+let electionStatus = "unknown";
+let busy = false;
+let polling = false;
+let stateVersion = 0;
+let memberCode = "";
+let submittedIds = new Set();
+let selections = {};
+let codeIsValid = false;
+const el = id => document.getElementById(id);
+const make = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=String(text); return n; };
+
+async function memberRequest(body){
+  const {data,error}=await client.functions.invoke("icec-member",{body});
+  if(error){
+    let detail=error.message||"Falha na comunicação com o servidor.";
+    try{const res=error.context;if(res&&res.clone){const j=await res.clone().json();detail=j.error||j.message||detail;}}catch(_){}
+    throw new Error(detail);
+  }
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
+
+function selectedFor(ballotId){
+  if(!selections[ballotId])selections[ballotId]=new Set();
+  return selections[ballotId];
+}
+
+function updateChoice(ballotId,candidateId,checked,isSpecial,mode,categoryId){
+  const set=selectedFor(ballotId);
+  if(mode==="single"){
+    const ballot=catalog.find(b=>Number(b.id)===Number(ballotId));
+    if(ballot?.selection_mode==="by_category"){
+      (ballot.candidates||[]).filter(c=>String(c.category_id)===String(categoryId)).forEach(c=>set.delete(Number(c.id)));
+    }else{
+      set.clear();
+    }
+    if(checked)set.add(candidateId);
+  }else if(isSpecial&&checked){
+    set.clear();set.add(candidateId);
+  }else{
+    if(checked){
+      const ballot=catalog.find(b=>Number(b.id)===Number(ballotId));
+      const special=(ballot?.candidates||[]).find(c=>c.is_special_all);
+      if(special)set.delete(Number(special.id));
+      set.add(candidateId);
+    }else set.delete(candidateId);
+  }
+  renderBallots();
+}
+
+function createChoice(ballot,candidate,mode,disabled){
+  const label=make("label","choice");
+  const input=document.createElement("input");
+  input.type=mode==="single"?"radio":"checkbox";
+  input.name="ballot-"+ballot.id+(mode==="single"?"-"+(candidate.category_id??"all"):"-"+candidate.id);
+  input.checked=selectedFor(ballot.id).has(Number(candidate.id));
+  input.disabled=disabled;
+  input.addEventListener("change",()=>updateChoice(Number(ballot.id),Number(candidate.id),input.checked,!!candidate.is_special_all,mode,candidate.category_id));
+  label.append(input);
+  label.append(document.createTextNode(candidate.display_name||"Opção sem nome"));
+  if(candidate.is_special_all)label.append(make("span","tag","EXCLUSIVO"));
+  return label;
+}
+
+function renderBallots(){
+  const container=el("ballotList");container.replaceChildren();
+  const completed=catalog.filter(b=>submittedIds.has(Number(b.id))).length;
+  el("progress").textContent=codeIsValid ? (completed===catalog.length ? "Votação concluída! Todas as cédulas foram recebidas." : completed+" de "+catalog.length+" cédulas recebidas.") : "";
+  if(!catalog.length){container.append(make("p","error","Não foi possível carregar as cédulas."));return;}
+  catalog.forEach((ballot,index)=>{
+    const card=make("article","ballot");
+    const head=make("div","ballot-head");
+    head.append(make("h3","","Cédula "+(index+1)+" — "+(ballot.title||"Sem título")));
+    if(ballot.description)head.append(make("p","muted",ballot.description));
+    card.append(head);
+    const body=make("div","ballot-body");
+    const done=submittedIds.has(Number(ballot.id));
+    const canVote=!busy&&codeIsValid&&electionStatus==="open"&&!done&&ballot.enabled!==false;
+    const categories=Array.isArray(ballot.categories)?ballot.categories:[];
+    const candidates=Array.isArray(ballot.candidates)?[...ballot.candidates]:[];
+    candidates.sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
+
+    if(categories.length){
+      categories.forEach(category=>{
+        const section=make("section","category");
+        section.append(make("h3","",category.title||"Categoria"));
+        const min=Number(category.min_choices||0),max=Number(category.max_choices||0);
+        section.append(make("p","rule",min===max?"Escolha exatamente "+max+" opção(ões).":"Escolha de "+min+" até "+max+" opções."));
+        const list=make("div","choices");
+        candidates.filter(c=>String(c.category_id)===String(category.id)).forEach(c=>list.append(createChoice(ballot,c,max===1?"single":"multiple",!canVote)));
+        section.append(list);body.append(section);
+      });
+    }else{
+      const section=make("section","category");
+      section.append(make("h3","","Candidatos e opções"));
+      const mode=ballot.selection_mode==="single"?"single":"multiple";
+      const list=make("div","choices");
+      candidates.forEach(c=>list.append(createChoice(ballot,c,mode,!canVote)));
+      section.append(list);body.append(section);
+    }
+
+    if(done){body.append(make("div","done","Voto desta cédula já recebido."));}
+    else if(electionStatus!=="open")body.append(make("p","status closed","Votação indisponível. Esta cédula está disponível apenas para visualização."));
+    else if(!codeIsValid)body.append(make("p","muted","Valide seu código individual para habilitar a votação."));
+    else if(ballot.enabled===false)body.append(make("p","status closed","Esta cédula está desabilitada."));
+    else{
+      const actions=make("div","ballot-actions");
+      const btn=make("button","","Confirmar voto desta cédula");
+      btn.type="button";btn.disabled=!canVote;btn.addEventListener("click",()=>submitBallot(ballot));
+      actions.append(btn);body.append(actions);
+    }
+    card.append(body);container.append(card);
+  });
+}
+
+function validateSelection(ballot,ids){
+  if(!ids.length)return "Selecione pelo menos uma opção.";
+  const candidates=ballot.candidates||[];
+  const selected=candidates.filter(c=>ids.includes(Number(c.id)));
+  if(selected.some(c=>c.is_special_all)&&ids.length!==1)return "A opção TODOS deve ser escolhida sozinha.";
+  if(ballot.selection_mode==="single"&&ids.length!==1)return "Escolha somente um candidato.";
+  if(ballot.selection_mode==="by_category"){
+    for(const cat of (ballot.categories||[])){
+      const count=selected.filter(c=>String(c.category_id)===String(cat.id)).length;
+      const min=Number(cat.min_choices||0),max=Number(cat.max_choices||0);
+      if(count<min||count>max)return "Confira a quantidade de escolhas em: "+cat.title+".";
+    }
+    if(selected.some(c=>c.category_id===null||c.category_id===undefined))return "Há uma opção fora das categorias desta cédula.";
+  }
+  return "";
+}
+
+async function submitBallot(ballot){
+  if(busy||!codeIsValid||electionStatus!=="open"||submittedIds.has(Number(ballot.id)))return;
+  const ids=[...selectedFor(ballot.id)];
+  const problem=validateSelection(ballot,ids);
+  if(problem){alert(problem);return;}
+  if(!confirm("Confirma o envio do voto da cédula: "+ballot.title+"? Depois de enviado, não será possível alterar esta cédula."))return;
+  busy=true; syncControls(); renderBallots();
+  try{
+    const result=await memberRequest({action:"submit_vote",code:memberCode,ballot_id:Number(ballot.id),candidate_ids:ids});
+    if(result.accepted!==true)throw new Error("O servidor não confirmou o recebimento.");
+    submittedIds.add(Number(ballot.id));selections[ballot.id]=new Set();
+    el("accessMessage").textContent="Voto recebido para: "+ballot.title+".";
+    el("accessMessage").className="success";
+    renderBallots();
+  }catch(err){alert(err.message); await refreshStatus();}finally{busy=false;syncControls();renderBallots();}
+}
+
+async function validateCode(){
+  if(busy||electionStatus!=="open")return;
+  const version=stateVersion;
+  const code=el("accessCode").value.trim().toUpperCase();
+  if(!code){el("accessMessage").textContent="Digite seu código individual.";el("accessMessage").className="error";return;}
+  busy=true; codeIsValid=false; memberCode=""; selections={}; submittedIds.clear(); syncControls();renderBallots();el("accessMessage").textContent="Conferindo código...";
+  try{
+    const result=await memberRequest({action:"check_code",code});
+    if(version!==stateVersion||electionStatus!=="open")return;
+    if(result.valid!==true){memberCode="";codeIsValid=false;submittedIds.clear();el("accessMessage").textContent="Código inválido ou inativo. Confira e tente novamente.";el("accessMessage").className="error";renderBallots();return;}
+    memberCode=code;codeIsValid=true;submittedIds=new Set((result.submitted_ballot_ids||[]).map(Number));
+    el("accessMessage").textContent="Código validado. Você pode votar nas cédulas ainda não utilizadas.";
+    el("accessMessage").className="success";renderBallots();
+  }catch(err){el("accessMessage").textContent=err.message;el("accessMessage").className="error";}
+  finally{busy=false;syncControls();renderBallots();}
+}
+
+function syncControls(){
+  el("accessCode").disabled=busy||electionStatus!=="open";
+  el("checkBtn").disabled=busy||electionStatus!=="open";
+}
+function applyStatus(next){
+  if(!["finished","open","closed","unknown"].includes(next))next="unknown";
+  const changed=next!==electionStatus;
+  if(changed)stateVersion++;
+  electionStatus=next;
+  const messages={open:"VOTAÇÃO ABERTA",closed:"AGUARDANDO ABERTURA DA VOTAÇÃO",finished:"VOTAÇÃO ENCERRADA — novos votos bloqueados.",unknown:"Conexão indisponível. Votação bloqueada até reconectar."};
+  el("electionNotice").textContent=messages[next];
+  el("electionNotice").className="status "+(next==="open"?"open":next==="unknown"?"error":"closed");
+  if(next!=="open"){
+    codeIsValid=false;memberCode="";selections={};submittedIds.clear();el("accessCode").value="";
+    el("accessMessage").textContent="";
+  }
+  syncControls();if(changed)renderBallots();
+}
+async function refreshStatus(){
+  if(polling)return;
+  polling=true;
+  try{
+    const result=await memberRequest({action:"catalog"});
+    if(!["finished","open","closed"].includes(result?.election_status))throw new Error("Estado inválido");
+    if(!Array.isArray(result.ballots)||result.ballots.length!==6)throw new Error("Cédulas indisponíveis");if(JSON.stringify(catalog)!==JSON.stringify(result.ballots)){catalog=result.ballots;codeIsValid=false;memberCode="";submittedIds.clear();selections={};renderBallots();}
+    applyStatus(result.election_status);
+  }catch(err){applyStatus("unknown");}finally{polling=false;}
+}
+
+el("checkBtn").addEventListener("click",validateCode);
+el("accessCode").addEventListener("input",()=>{el("accessCode").value=el("accessCode").value.toUpperCase();codeIsValid=false;memberCode="";submittedIds.clear();selections={};renderBallots();});
+syncControls();
+refreshStatus();
+setInterval(refreshStatus,5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshStatus();});
+window.addEventListener("offline",()=>applyStatus("unknown"));
+window.addEventListener("online",refreshStatus);
+</script>
+</body>
+</html>
