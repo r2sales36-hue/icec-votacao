@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICEC VOTAÇÃO - Membros</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1f4f8;color:#172033}main{max-width:900px;margin:auto}header{background:#17365d;color:#fff;padding:22px;border-radius:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:25px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 9px}.card{background:#fff;padding:19px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0000000c}.muted{color:#64748b;font-size:14px}.status{padding:12px;border-radius:8px;background:#edf3fa;margin:10px 0}.success{color:#17633b}.error{color:#b42318}.closed{background:#fff4e5;color:#8a4b08}.open{background:#e5f6eb;color:#17633b}input,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;font-size:15px}input{border:1px solid #cbd5e1}button{border:0;background:#1d5fa7;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.ballot{border:1px solid #dbe3ed;border-radius:10px;margin:14px 0;overflow:hidden}.ballot-head{background:#edf3fa;padding:14px}.ballot-head p{margin:7px 0 0}.ballot-body{padding:14px}.category{border-top:1px solid #e2e8f0;padding:13px 0}.category:first-child{border-top:0}.rule{font-size:13px;color:#52657a;margin:0 0 10px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px}.choice{display:flex;align-items:flex-start;gap:9px;background:#f7f9fc;border:1px solid #e2e8f0;padding:10px;border-radius:7px;font-size:14px;line-height:1.35}.choice input{width:auto;margin:2px 0 0;flex:0 0 auto}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#d9f2e3;color:#17633b;margin-left:6px}.done{background:#e5f6eb;color:#17633b;padding:9px;border-radius:7px;font-weight:bold;margin-top:10px}.ballot-actions{margin-top:12px}.small{font-size:12px;color:#64748b}.hidden{display:none!important}@media(max-width:600px){body{padding:9px}.card{padding:14px}header{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><img alt="Logomarca ICE Ceilândia" src="data:image/webp;base64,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" style="width:92px;height:92px;object-fit:contain;float:right;border-radius:8px"><h1>ICEC VOTAÇÃO — TREINAMENTO</h1><div>SIMULAÇÃO • Votos sem validade eleitoral</div></header>
+<section class="card" style="border:3px solid #b45309;background:#fffbeb"><strong style="color:#92400e">ATENÇÃO: ESTA É A URNA DE TREINAMENTO, NÃO A ELEIÇÃO OFICIAL DE 27/12/2026.</strong></section>
+<section class="card">
+  <h2>Situação da votação</h2>
+  <div id="electionNotice" class="status">Carregando informações...</div>
+  <p class="muted">Confira as cédulas abaixo. Para registrar seus votos, informe seu código individual. Não é necessário criar conta, informar e-mail ou senha.</p>
+</section>
+<section class="card" id="accessCard">
+  <h2>Acesso do membro</h2>
+  <label for="accessCode">Código individual</label>
+  <input id="accessCode" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" placeholder="Digite seu código individual">
+  <button id="checkBtn" type="button">Validar código</button>
+  <div id="accessMessage" class="muted" aria-live="polite"></div>
+</section>
+<section class="card">
+  <h2>As seis cédulas</h2>
+  <p class="muted">Cada cédula é enviada separadamente. O mesmo código pode ser usado nas seis cédulas, mas somente uma vez em cada uma.</p>
+  <div id="ballotList">Carregando cédulas...</div>
+</section>
+<footer class="small">ICEC VOTAÇÃO • AMBIENTE DE TREINAMENTO • Seu código é pessoal. Não o compartilhe com outras pessoas.</footer>
+</main>
+<script>
+const SUPABASE_URL = "https://pgiltkerytqbhwehorai.supabase.co";
+const SUPABASE_KEY = "sb_publishable_qFtb1Gzvg_ghwD7BGCm42g_wIqhDti4";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let catalog = [];
+let electionStatus = "unknown";
+let busy = false;
+let polling = false;
+let stateVersion = 0;
+let memberCode = "";
+let submittedIds = new Set();
+let selections = {};
+let codeIsValid = false;
+const el = id => document.getElementById(id);
+const make = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=String(text); return n; };
+
+async function memberRequest(body){
+  const {data,error}=await client.functions.invoke("icec-test-member",{body});
+  if(error){
+    let detail=error.message||"Falha na comunicação com o servidor.";
+    try{const res=error.context;if(res&&res.clone){const j=await res.clone().json();detail=j.error||j.message||detail;}}catch(_){}
+    throw new Error(detail);
+  }
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
+
+function selectedFor(ballotId){
+  if(!selections[ballotId])selections[ballotId]=new Set();
+  return selections[ballotId];
+}
+
+function updateChoice(ballotId,candidateId,checked,isSpecial,mode,categoryId){
+  const set=selectedFor(ballotId);
+  if(mode==="single"){
+    const ballot=catalog.find(b=>Number(b.id)===Number(ballotId));
+    if(ballot?.selection_mode==="by_category"){
+      (ballot.candidates||[]).filter(c=>String(c.category_id)===String(categoryId)).forEach(c=>set.delete(Number(c.id)));
+    }else{
+      set.clear();
+    }
+    if(checked)set.add(candidateId);
+  }else if(isSpecial&&checked){
+    set.clear();set.add(candidateId);
+  }else{
+    if(checked){
+      const ballot=catalog.find(b=>Number(b.id)===Number(ballotId));
+      const special=(ballot?.candidates||[]).find(c=>c.is_special_all);
+      if(special)set.delete(Number(special.id));
+      set.add(candidateId);
+    }else set.delete(candidateId);
+  }
+  renderBallots();
+}
+
+function createChoice(ballot,candidate,mode,disabled){
+  const label=make("label","choice");
+  const input=document.createElement("input");
+  input.type=mode==="single"?"radio":"checkbox";
+  input.name="ballot-"+ballot.id+(mode==="single"?"-"+(candidate.category_id??"all"):"-"+candidate.id);
+  input.checked=selectedFor(ballot.id).has(Number(candidate.id));
+  input.disabled=disabled;
+  input.addEventListener("change",()=>updateChoice(Number(ballot.id),Number(candidate.id),input.checked,!!candidate.is_special_all,mode,candidate.category_id));
+  label.append(input);
+  label.append(document.createTextNode(candidate.display_name||"Opção sem nome"));
+  if(candidate.is_special_all)label.append(make("span","tag","EXCLUSIVO"));
+  return label;
+}
+
+function renderBallots(){
+  const container=el("ballotList");container.replaceChildren();
+  if(!catalog.length){container.append(make("p","error","Não foi possível carregar as cédulas."));return;}
+  catalog.forEach((ballot,index)=>{
+    const card=make("article","ballot");
+    const head=make("div","ballot-head");
+    head.append(make("h3","","Cédula "+(index+1)+" — "+(ballot.title||"Sem título")));
+    if(ballot.description)head.append(make("p","muted",ballot.description));
+    card.append(head);
+    const body=make("div","ballot-body");
+    const done=submittedIds.has(Number(ballot.id));
+    const canVote=!busy&&codeIsValid&&electionStatus==="open"&&!done&&ballot.enabled!==false;
+    const categories=Array.isArray(ballot.categories)?ballot.categories:[];
+    const candidates=Array.isArray(ballot.candidates)?[...ballot.candidates]:[];
+    candidates.sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
+
+    if(categories.length){
+      categories.forEach(category=>{
+        const section=make("section","category");
+        section.append(make("h3","",category.title||"Categoria"));
+        const min=Number(category.min_choices||0),max=Number(category.max_choices||0);
+        section.append(make("p","rule",min===max?"Escolha exatamente "+max+" opção(ões).":"Escolha de "+min+" até "+max+" opções."));
+        const list=make("div","choices");
+        candidates.filter(c=>String(c.category_id)===String(category.id)).forEach(c=>list.append(createChoice(ballot,c,max===1?"single":"multiple",!canVote)));
+        section.append(list);body.append(section);
+      });
+    }else{
+      const section=make("section","category");
+      section.append(make("h3","","Candidatos e opções"));
+      const mode=ballot.selection_mode==="single"?"single":"multiple";
+      const list=make("div","choices");
+      candidates.forEach(c=>list.append(createChoice(ballot,c,mode,!canVote)));
+      section.append(list);body.append(section);
+    }
+
+    if(done){body.append(make("div","done","Voto desta cédula já recebido."));}
+    else if(electionStatus!=="open")body.append(make("p","status closed","Votação indisponível. Esta cédula está disponível apenas para visualização."));
+    else if(!codeIsValid)body.append(make("p","muted","Valide seu código individual para habilitar a votação."));
+    else if(ballot.enabled===false)body.append(make("p","status closed","Esta cédula está desabilitada."));
+    else{
+      const actions=make("div","ballot-actions");
+      const btn=make("button","","Confirmar voto desta cédula");
+      btn.type="button";btn.disabled=!canVote;btn.addEventListener("click",()=>submitBallot(ballot));
+      actions.append(btn);body.append(actions);
+    }
+    card.append(body);container.append(card);
+  });
+}
+
+function validateSelection(ballot,ids){
+  if(!ids.length)return "Selecione pelo menos uma opção.";
+  const candidates=ballot.candidates||[];
+  const selected=candidates.filter(c=>ids.includes(Number(c.id)));
+  if(selected.some(c=>c.is_special_all)&&ids.length!==1)return "A opção TODOS deve ser escolhida sozinha.";
+  if(ballot.selection_mode==="single"&&ids.length!==1)return "Escolha somente um candidato.";
+  if(ballot.selection_mode==="by_category"){
+    for(const cat of (ballot.categories||[])){
+      const count=selected.filter(c=>String(c.category_id)===String(cat.id)).length;
+      const min=Number(cat.min_choices||0),max=Number(cat.max_choices||0);
+      if(count<min||count>max)return "Confira a quantidade de escolhas em: "+cat.title+".";
+    }
+    if(selected.some(c=>c.category_id===null||c.category_id===undefined))return "Há uma opção fora das categorias desta cédula.";
+  }
+  return "";
+}
+
+async function submitBallot(ballot){
+  if(busy||!codeIsValid||electionStatus!=="open"||submittedIds.has(Number(ballot.id)))return;
+  const ids=[...selectedFor(ballot.id)];
+  const problem=validateSelection(ballot,ids);
+  if(problem){alert(problem);return;}
+  if(!confirm("Confirma o envio do voto da cédula: "+ballot.title+"? Depois de enviado, não será possível alterar esta cédula."))return;
+  busy=true; syncControls(); renderBallots();
+  try{
+    const result=await memberRequest({action:"submit_vote",code:memberCode,ballot_id:Number(ballot.id),candidate_ids:ids});
+    if(result.test_only!==true||result.accepted!==true)throw new Error("O servidor não confirmou o recebimento.");
+    submittedIds.add(Number(ballot.id));selections[ballot.id]=new Set();
+    el("accessMessage").textContent="Voto recebido para: "+ballot.title+".";
+    el("accessMessage").className="success";
+    renderBallots();
+  }catch(err){alert(err.message); await refreshStatus();}finally{busy=false;syncControls();renderBallots();}
+}
+
+async function validateCode(){
+  if(busy||electionStatus!=="open")return;
+  const version=stateVersion;
+  const code=el("accessCode").value.trim().toUpperCase();
+  if(!code){el("accessMessage").textContent="Digite seu código individual.";el("accessMessage").className="error";return;}
+  busy=true; codeIsValid=false; memberCode=""; selections={}; submittedIds.clear(); syncControls();renderBallots();el("accessMessage").textContent="Conferindo código...";
+  try{
+    const result=await memberRequest({action:"check_code",code});
+    if(version!==stateVersion||electionStatus!=="open")return;
+    if(result.valid!==true){memberCode="";codeIsValid=false;submittedIds.clear();el("accessMessage").textContent="Código inválido ou inativo. Confira e tente novamente.";el("accessMessage").className="error";renderBallots();return;}
+    memberCode=code;codeIsValid=true;submittedIds=new Set((result.submitted_ballot_ids||[]).map(Number));
+    el("accessMessage").textContent="Código validado. Você pode votar nas cédulas ainda não utilizadas.";
+    el("accessMessage").className="success";renderBallots();
+  }catch(err){el("accessMessage").textContent=err.message;el("accessMessage").className="error";}
+  finally{busy=false;syncControls();renderBallots();}
+}
+
+function syncControls(){
+  el("accessCode").disabled=busy||electionStatus!=="open";
+  el("checkBtn").disabled=busy||electionStatus!=="open";
+}
+function applyStatus(next){
+  if(!["pending","open","closed","unknown"].includes(next))next="unknown";
+  const changed=next!==electionStatus;
+  if(changed)stateVersion++;
+  electionStatus=next;
+  const messages={open:"VOTAÇÃO ABERTA",pending:"AGUARDANDO ABERTURA DA VOTAÇÃO",closed:"VOTAÇÃO ENCERRADA — novos votos bloqueados.",unknown:"Conexão indisponível. Votação bloqueada até reconectar."};
+  el("electionNotice").textContent=messages[next];
+  el("electionNotice").className="status "+(next==="open"?"open":next==="unknown"?"error":"closed");
+  if(next==="closed"||next==="pending"){
+    codeIsValid=false;memberCode="";selections={};el("accessCode").value="";
+    el("accessMessage").textContent="";
+  }
+  syncControls();if(changed)renderBallots();
+}
+async function refreshStatus(){
+  if(polling)return;
+  polling=true;
+  try{
+    const result=await memberRequest({action:catalog.length?"status":"catalog"});
+    if(result?.test_only!==true||!["pending","open","closed"].includes(result.election_status))throw new Error("Estado inválido");
+    if(!catalog.length){if(!Array.isArray(result.ballots)||!result.ballots.length)throw new Error("Cédulas indisponíveis");catalog=result.ballots;renderBallots();}
+    applyStatus(result.election_status);
+  }catch(err){applyStatus("unknown");}finally{polling=false;}
+}
+
+el("checkBtn").addEventListener("click",validateCode);
+el("accessCode").addEventListener("input",()=>{el("accessCode").value=el("accessCode").value.toUpperCase();});
+syncControls();
+refreshStatus();
+setInterval(refreshStatus,5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshStatus();});
+window.addEventListener("offline",()=>applyStatus("unknown"));
+window.addEventListener("online",refreshStatus);
+</script>
+</body>
+</html>
