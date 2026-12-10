@@ -281,11 +281,51 @@ function validateSelection(ballot,ids){
     for(const cat of (ballot.categories||[])){
       const count=selected.filter(c=>String(c.category_id)===String(cat.id)).length;
       const min=Number(cat.min_choices||0),max=Number(cat.max_choices||0);
-      if(count<min||count>max)return "Confira a quantidade de escolhas em: "+cat.title+".";
+      if(count<min||count>max){
+        const quantidade=min===max?"exatamente "+max:("de "+min+" até "+max);
+        return "Na categoria \""+cat.title+"\", escolha "+quantidade+" opção(ões). Você marcou "+count+". Confira antes de continuar.";
+      }
     }
     if(selected.some(c=>c.category_id===null||c.category_id===undefined))return "Há uma opção fora das categorias desta cédula.";
   }
   return "";
+}
+
+function avisoEscolhasICEC(mensagem){
+  return new Promise(resolve=>{
+    const overlay=document.createElement("div");
+    overlay.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(10,24,48,.72);display:flex;align-items:center;justify-content:center;padding:18px";
+    const panel=document.createElement("div");
+    panel.setAttribute("role","alertdialog");
+    panel.setAttribute("aria-modal","true");
+    panel.setAttribute("aria-labelledby","icec-escolhas-titulo");
+    panel.setAttribute("aria-describedby","icec-escolhas-aviso");
+    panel.style.cssText="width:min(100%,440px);background:#fff;color:#172033;border-radius:15px;padding:23px;box-shadow:0 18px 65px #0005;font-family:Arial,sans-serif";
+    const title=document.createElement("h2");
+    title.id="icec-escolhas-titulo";title.textContent="ICEC VOTAÇÃO 2026";
+    title.style.cssText="color:#17365d;margin:0 0 15px;font-size:22px";
+    const warning=document.createElement("p");
+    warning.id="icec-escolhas-aviso";warning.textContent=mensagem;
+    warning.style.cssText="font-size:16px;line-height:1.55;margin:0 0 20px";
+    const ok=document.createElement("button");
+    ok.type="button";ok.textContent="ENTENDI, VOU CORRIGIR";
+    ok.style.cssText="background:#17365d;color:#fff;margin:0;width:100%";
+    panel.append(title,warning,ok);overlay.append(panel);
+    const oldFocus=document.activeElement;
+    const finish=()=>{
+      document.removeEventListener("keydown",onKey);
+      overlay.remove();
+      if(oldFocus&&oldFocus.isConnected&&typeof oldFocus.focus==="function")oldFocus.focus();
+      resolve();
+    };
+    const onKey=(event)=>{
+      if(event.key==="Escape"||event.key==="Enter"){event.preventDefault();finish();}
+      if(event.key==="Tab"){event.preventDefault();ok.focus();}
+    };
+    ok.addEventListener("click",finish);
+    document.addEventListener("keydown",onKey);
+    document.body.append(overlay);ok.focus();
+  });
 }
 
 function confirmarVotoICEC(tituloCedula){
@@ -343,7 +383,7 @@ async function submitBallot(ballot){
   if(busy||!codeIsValid||electionStatus!=="open"||submittedIds.has(Number(ballot.id)))return;
   const ids=[...selectedFor(ballot.id)];
   const problem=validateSelection(ballot,ids);
-  if(problem){alert(problem);return;}
+  if(problem){await avisoEscolhasICEC(problem);return;}
   if(!await confirmarVotoICEC(ballot.title))return;
   if(busy||!codeIsValid||electionStatus!=="open"||submittedIds.has(Number(ballot.id)))return;
   // Desbloquear áudio pelo gesto do eleitor, mas tocar somente após confirmação do servidor.
