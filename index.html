@@ -130,7 +130,13 @@ function renderBallots(){
         const min=Number(category.min_choices||0),max=Number(category.max_choices||0);
         section.append(make("p","rule",min===max?"Escolha exatamente "+max+" opção(ões).":"Escolha de "+min+" até "+max+" opções."));
         const list=make("div","choices");
-        candidates.filter(c=>String(c.category_id)===String(category.id)).forEach(c=>list.append(createChoice(ballot,c,max===1?"single":"multiple",!canVote)));
+        // Cédula 4, Representante da Membresia: após duas escolhas, bloquear as demais.
+        const selectedCount=[...selectedFor(ballot.id)].filter(id=>candidates.some(c=>Number(c.id)===id&&String(c.category_id)===String(category.id))).length;
+        const reachedLimit=Number(ballot.id)===4&&max===2&&selectedCount>=2;
+        candidates.filter(c=>String(c.category_id)===String(category.id)).forEach(c=>{
+          const selected=selectedFor(ballot.id).has(Number(c.id));
+          list.append(createChoice(ballot,c,max===1?"single":"multiple",!canVote||(reachedLimit&&!selected)));
+        });
         section.append(list);body.append(section);
       });
     }else{
