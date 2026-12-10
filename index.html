@@ -110,7 +110,14 @@ function renderBallots(){
   const completed=catalog.filter(b=>submittedIds.has(Number(b.id))).length;
   el("progress").textContent=codeIsValid ? (completed===catalog.length ? "Votação concluída! Todas as cédulas foram recebidas." : completed+" de "+catalog.length+" cédulas recebidas.") : "";
   if(!catalog.length){container.append(make("p","error","Não foi possível carregar as cédulas."));return;}
+  // Exibir somente a primeira cédula ainda não enviada, na ordem 1 a 6.
+  const activeIndex=codeIsValid?catalog.findIndex(b=>!submittedIds.has(Number(b.id))):-1;
+  if(codeIsValid&&activeIndex===-1){
+    container.append(make("div","done","Votação concluída! Todas as seis cédulas foram recebidas."));
+    return;
+  }
   catalog.forEach((ballot,index)=>{
+    if(codeIsValid&&index!==activeIndex)return;
     const card=make("article","ballot");
     const head=make("div","ballot-head");
     head.append(make("h3","","Cédula "+(index+1)+" — "+(ballot.title||"Sem título")));
@@ -190,7 +197,7 @@ async function submitBallot(ballot){
     const result=await memberRequest({action:"submit_vote",code:memberCode,ballot_id:Number(ballot.id),candidate_ids:ids});
     if(result.accepted!==true)throw new Error("O servidor não confirmou o recebimento.");
     submittedIds.add(Number(ballot.id));selections[ballot.id]=new Set();
-    el("accessMessage").textContent="Voto recebido para: "+ballot.title+".";
+    el("accessMessage").textContent="Voto recebido para: "+ballot.title+". A próxima cédula foi liberada.";
     el("accessMessage").className="success";
     renderBallots();
   }catch(err){alert(err.message); await refreshStatus();}finally{busy=false;syncControls();renderBallots();}
@@ -207,7 +214,7 @@ async function validateCode(){
     if(version!==stateVersion||electionStatus!=="open")return;
     if(result.valid!==true){memberCode="";codeIsValid=false;submittedIds.clear();el("accessMessage").textContent="Código inválido ou inativo. Confira e tente novamente.";el("accessMessage").className="error";renderBallots();return;}
     memberCode=code;codeIsValid=true;submittedIds=new Set((result.submitted_ballot_ids||[]).map(Number));
-    el("accessMessage").textContent="Código validado. Você pode votar nas cédulas ainda não utilizadas.";
+    el("accessMessage").textContent="Código validado. Vote na cédula exibida para liberar a próxima.";
     el("accessMessage").className="success";renderBallots();
   }catch(err){el("accessMessage").textContent=err.message;el("accessMessage").className="error";}
   finally{busy=false;syncControls();renderBallots();}
