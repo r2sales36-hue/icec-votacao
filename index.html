@@ -49,6 +49,31 @@ let memberCode = "";
 let submittedIds = new Set();
 let selections = {};
 let codeIsValid = false;
+let completionAudio = null;
+function prepareCompletionSound(){
+  try{
+    const AudioEngine=window.AudioContext||window.webkitAudioContext;
+    if(!AudioEngine)return;
+    if(!completionAudio||completionAudio.state==="closed")completionAudio=new AudioEngine();
+    if(completionAudio.state==="suspended")completionAudio.resume().catch(()=>{});
+  }catch(_){}
+}
+function playCompletionSound(){
+  try{
+    if(!completionAudio||completionAudio.state!=="running")return;
+    const ctx=completionAudio;
+    const now=ctx.currentTime+0.03;
+    [[659.25,0,0.15],[783.99,0.18,0.16],[1046.50,0.38,0.29]].forEach(([hz,offset,duration])=>{
+      const tone=ctx.createOscillator(),vol=ctx.createGain();
+      tone.type="sine";tone.frequency.value=hz;
+      vol.gain.setValueAtTime(0,now+offset);
+      vol.gain.linearRampToValueAtTime(0.11,now+offset+0.025);
+      vol.gain.exponentialRampToValueAtTime(0.001,now+offset+duration);
+      tone.connect(vol);vol.connect(ctx.destination);
+      tone.start(now+offset);tone.stop(now+offset+duration+0.01);
+    });
+  }catch(_){}
+}
 const el = id => document.getElementById(id);
 const make = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=String(text); return n; };
 
@@ -192,14 +217,21 @@ async function submitBallot(ballot){
   const problem=validateSelection(ballot,ids);
   if(problem){alert(problem);return;}
   if(!confirm("Confirma o envio do voto da cédula: "+ballot.title+"? Depois de enviado, não será possível alterar esta cédula."))return;
+  // Desbloquear áudio pelo gesto do eleitor, mas tocar somente após confirmação do servidor.
+  const lastPendingBallot=catalog.length===6&&catalog.every(b=>Number(b.id)===Number(ballot.id)||submittedIds.has(Number(b.id)));
+  if(lastPendingBallot)prepareCompletionSound();
   busy=true; syncControls(); renderBallots();
   try{
     const result=await memberRequest({action:"submit_vote",code:memberCode,ballot_id:Number(ballot.id),candidate_ids:ids});
     if(result.accepted!==true)throw new Error("O servidor não confirmou o recebimento.");
     submittedIds.add(Number(ballot.id));selections[ballot.id]=new Set();
-    el("accessMessage").textContent="Voto recebido para: "+ballot.title+". A próxima cédula foi liberada.";
+    const finishedAll=catalog.length===6&&catalog.every(b=>submittedIds.has(Number(b.id)));
+    el("accessMessage").textContent=finishedAll
+      ?"Votação concluída! As seis cédulas foram recebidas com sucesso."
+      :"Voto recebido para: "+ballot.title+". A próxima cédula foi liberada.";
     el("accessMessage").className="success";
     renderBallots();
+    if(finishedAll)playCompletionSound();
   }catch(err){alert(err.message); await refreshStatus();}finally{busy=false;syncControls();renderBallots();}
 }
 
