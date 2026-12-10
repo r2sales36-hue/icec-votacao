@@ -449,7 +449,7 @@ async function refreshStatus(){
   try{
     const result=await memberRequest({action:"catalog"});
     if(!["finished","open","closed"].includes(result?.election_status))throw new Error("Estado inválido");
-    if(!Array.isArray(result.ballots)||![1,5].includes(result.ballots.length))throw new Error("Cédulas indisponíveis");
+    if(!Array.isArray(result.ballots)||![1,5,6].includes(result.ballots.length))throw new Error("Cédulas indisponíveis");
     const phase=typeof result.phase==="string"?result.phase:"stage1";
     const phaseChanged=phase!==electionPhase;
     electionPhase=phase;
