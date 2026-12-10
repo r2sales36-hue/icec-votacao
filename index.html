@@ -42,6 +42,7 @@ const SUPABASE_KEY = "sb_publishable_qFtb1Gzvg_ghwD7BGCm42g_wIqhDti4";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 let catalog = [];
 let electionStatus = "unknown";
+let electionPhase = "stage1";
 let busy = false;
 let polling = false;
 let stateVersion = 0;
@@ -202,12 +203,13 @@ function createChoice(ballot,candidate,mode,disabled){
 function renderBallots(){
   const container=el("ballotList");container.replaceChildren();
   const completed=catalog.filter(b=>submittedIds.has(Number(b.id))).length;
-  el("progress").textContent=codeIsValid ? (completed===catalog.length ? "Votação concluída! Todas as cédulas foram recebidas." : completed+" de "+catalog.length+" cédulas recebidas.") : "";
+  el("progress").textContent=codeIsValid ? (completed===catalog.length ? (electionPhase==="stage1"?"Primeira etapa concluída: cinco cédulas recebidas. Aguarde a abertura da Junta Diaconal.":"Votação concluída! Cédula 6 recebida.") : completed+" de "+catalog.length+" cédulas desta etapa recebidas.") : "";
   if(!catalog.length){container.append(make("p","error","Não foi possível carregar as cédulas."));return;}
   // Exibir somente a primeira cédula ainda não enviada, na ordem 1 a 6.
   const activeIndex=codeIsValid?catalog.findIndex(b=>!submittedIds.has(Number(b.id))):-1;
   if(codeIsValid&&activeIndex===-1){
-    container.append(make("div","done","Votação concluída! Todas as seis cédulas foram recebidas."));
+    container.append(make("div","done",electionPhase==="stage1"?"Primeira etapa concluída! Seus votos das cédulas 1 a 5 foram recebidos. Aguarde a liberação da cédula 6 — Junta Diaconal.":"Votação concluída! Todas as seis cédulas foram recebidas."));
+    if(electionPhase!=="stage2")return;
     const replay=make("button","","🎆 Rever comemoração (sem votar novamente)");
     replay.type="button";
     replay.addEventListener("click",()=>{
@@ -222,7 +224,7 @@ function renderBallots(){
     if(codeIsValid&&index!==activeIndex)return;
     const card=make("article","ballot");
     const head=make("div","ballot-head");
-    head.append(make("h3","","Cédula "+(index+1)+" — "+(ballot.title||"Sem título")));
+    head.append(make("h3","","Cédula "+ballot.id+" — "+(ballot.title||"Sem título")));
     if(ballot.description)head.append(make("p","muted",ballot.description));
     card.append(head);
     const body=make("div","ballot-body");
@@ -387,16 +389,18 @@ async function submitBallot(ballot){
   if(!await confirmarVotoICEC(ballot.title))return;
   if(busy||!codeIsValid||electionStatus!=="open"||submittedIds.has(Number(ballot.id)))return;
   // Desbloquear áudio pelo gesto do eleitor, mas tocar somente após confirmação do servidor.
-  const lastPendingBallot=catalog.length===6&&catalog.every(b=>Number(b.id)===Number(ballot.id)||submittedIds.has(Number(b.id)));
+  const lastPendingBallot=electionPhase==="stage2"&&Number(ballot.id)===6;
   if(lastPendingBallot)prepareCompletionSound();
   busy=true; syncControls(); renderBallots();
   try{
     const result=await memberRequest({action:"submit_vote",code:memberCode,ballot_id:Number(ballot.id),candidate_ids:ids});
     if(result.accepted!==true)throw new Error("O servidor não confirmou o recebimento.");
     submittedIds.add(Number(ballot.id));selections[ballot.id]=new Set();
-    const finishedAll=catalog.length===6&&catalog.every(b=>submittedIds.has(Number(b.id)));
+    const finishedAll=electionPhase==="stage2"&&submittedIds.has(6);
+    const finishedStageOne=electionPhase==="stage1"&&catalog.every(b=>submittedIds.has(Number(b.id)));
     el("accessMessage").textContent=finishedAll
-      ?"Votação concluída! As seis cédulas foram recebidas com sucesso."
+      ?"Votação concluída! A cédula 6 foi recebida com sucesso."
+      :finishedStageOne?"Primeira etapa concluída! Aguarde a liberação da cédula 6."
       :"Voto recebido para: "+ballot.title+". A próxima cédula foi liberada.";
     el("accessMessage").className="success";
     renderBallots();
@@ -430,7 +434,7 @@ function applyStatus(next){
   const changed=next!==electionStatus;
   if(changed)stateVersion++;
   electionStatus=next;
-  const messages={open:"VOTAÇÃO ABERTA",closed:"AGUARDANDO ABERTURA DA VOTAÇÃO",finished:"VOTAÇÃO ENCERRADA — novos votos bloqueados.",unknown:"Conexão indisponível. Votação bloqueada até reconectar."};
+  const messages={open:electionPhase==="stage2"?"SEGUNDA ETAPA ABERTA — JUNTA DIACONAL":"PRIMEIRA ETAPA ABERTA — CÉDULAS 1 A 5",closed:"AGUARDANDO ABERTURA DA VOTAÇÃO",finished:electionPhase==="stage1_closed"?"PRIMEIRA ETAPA ENCERRADA — AGUARDE A JUNTA DIACONAL":"VOTAÇÃO ENCERRADA — novos votos bloqueados.",unknown:"Conexão indisponível. Votação bloqueada até reconectar."};
   el("electionNotice").textContent=messages[next];
   el("electionNotice").className="status "+(next==="open"?"open":next==="unknown"?"error":"closed");
   if(next!=="open"){
@@ -445,7 +449,11 @@ async function refreshStatus(){
   try{
     const result=await memberRequest({action:"catalog"});
     if(!["finished","open","closed"].includes(result?.election_status))throw new Error("Estado inválido");
-    if(!Array.isArray(result.ballots)||result.ballots.length!==6)throw new Error("Cédulas indisponíveis");if(JSON.stringify(catalog)!==JSON.stringify(result.ballots)){catalog=result.ballots;codeIsValid=false;memberCode="";submittedIds.clear();selections={};renderBallots();}
+    if(!Array.isArray(result.ballots)||![1,5].includes(result.ballots.length))throw new Error("Cédulas indisponíveis");
+    const phase=typeof result.phase==="string"?result.phase:"stage1";
+    const phaseChanged=phase!==electionPhase;
+    electionPhase=phase;
+    if(phaseChanged||JSON.stringify(catalog)!==JSON.stringify(result.ballots)){catalog=result.ballots;codeIsValid=false;memberCode="";submittedIds.clear();selections={};renderBallots();}
     applyStatus(result.election_status);
   }catch(err){applyStatus("unknown");}finally{polling=false;}
 }
