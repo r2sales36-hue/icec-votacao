@@ -205,6 +205,21 @@ function renderBallots(){
   const completed=catalog.filter(b=>submittedIds.has(Number(b.id))).length;
   el("progress").textContent=codeIsValid ? (completed===catalog.length ? (electionPhase==="stage1"?"Primeira etapa concluída: cinco cédulas recebidas. Aguarde a abertura da Junta Diaconal.":"Votação concluída! Cédula 6 recebida.") : completed+" de "+catalog.length+" cédulas desta etapa recebidas.") : "";
   if(!catalog.length){container.append(make("p","error","Não foi possível carregar as cédulas."));return;}
+  // Antes da abertura, exibir também uma prévia informativa da cédula 6,
+  // caso ela ainda não esteja presente no catálogo retornado pelo servidor.
+  // Não habilita seleção, código ou envio de voto.
+  if(electionStatus==="closed"&&electionPhase==="stage1"&&!catalog.some(b=>Number(b.id)===6)){
+    const preview=make("article","ballot");
+    const head=make("div","ballot-head");
+    head.append(make("h3","","Cédula 6 — Junta Diaconal"));
+    head.append(make("p","muted","Segunda etapa da eleição"));
+    preview.append(head);
+    const body=make("div","ballot-body");
+    body.append(make("p","status closed","Disponível apenas para visualização. A votação desta cédula será liberada somente na segunda etapa."));
+    body.append(make("p","muted","A relação definitiva dos candidatos será apresentada quando a segunda etapa estiver disponível."));
+    preview.append(body);
+    container.append(preview);
+  }
   // Exibir somente a primeira cédula ainda não enviada, na ordem 1 a 6.
   const activeIndex=codeIsValid?catalog.findIndex(b=>!submittedIds.has(Number(b.id))):-1;
   if(codeIsValid&&activeIndex===-1){
