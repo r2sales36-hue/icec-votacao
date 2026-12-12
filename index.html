@@ -271,6 +271,21 @@ function renderBallots(){
     }
     card.append(body);container.append(card);
   });
+  // Antes da abertura, exibir também uma prévia informativa da cédula 6,
+  // caso ela ainda não esteja presente no catálogo retornado pelo servidor.
+  // Não habilita seleção, código ou envio de voto.
+  if(electionStatus==="closed"&&electionPhase==="stage1"&&!catalog.some(b=>Number(b.id)===6)){
+    const preview=make("article","ballot");
+    const head=make("div","ballot-head");
+    head.append(make("h3","","Cédula 6 — Junta Diaconal"));
+    head.append(make("p","muted","Segunda etapa da eleição"));
+    preview.append(head);
+    const body=make("div","ballot-body");
+    body.append(make("p","status closed","Disponível apenas para visualização. A votação desta cédula será liberada somente na segunda etapa."));
+    body.append(make("p","muted","A relação definitiva dos candidatos será apresentada quando a segunda etapa estiver disponível."));
+    preview.append(body);
+    container.append(preview);
+  }
 }
 
 function validateSelection(ballot,ids){
