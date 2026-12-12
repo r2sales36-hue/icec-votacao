@@ -282,7 +282,24 @@ function renderBallots(){
     preview.append(head);
     const body=make("div","ballot-body");
     body.append(make("p","status closed","Disponível apenas para visualização. A votação desta cédula será liberada somente na segunda etapa."));
-    body.append(make("p","muted","A relação definitiva dos candidatos será apresentada quando a segunda etapa estiver disponível."));
+    body.append(make("p","muted","Integrantes já relacionados na Junta Diaconal:"));
+    const nomesOriginaisJunta=[
+      "CLAILTON DE CERQUEIRA",
+      "DOUGLAS SILVA COSTA",
+      "EDNALDO LUCAS DA SILVA",
+      "EDILAMAR FREITAS CERQUEIRA",
+      "FERNANDO DE MELO JUNIOR",
+      "JEANNE DARC MARACAJÁ MENDES",
+      "MARINEIDE PEREIRA DA ROCHA COIMBRA",
+      "NILENE MARIA DE SOUSA REBOUÇAS",
+      "OTÁVIO DIAS DE OLIVEIRA",
+      "RITA RODOLFO DE OLIVEIRA"
+    ];
+    const lista=make("ol","");lista.style.paddingLeft="24px";
+    nomesOriginaisJunta.forEach(nome=>{const item=make("li","",nome);item.style.margin="7px 0";lista.append(item);});
+    body.append(lista);
+    body.append(make("p","muted","Opção prevista na cédula: TODOS (não selecionável nesta prévia)."));
+    body.append(make("p","muted","Os classificados da Cédula 1 serão acrescentados após o encerramento da primeira etapa. Nenhum voto pode ser registrado nesta prévia."));
     preview.append(body);
     container.append(preview);
   }
