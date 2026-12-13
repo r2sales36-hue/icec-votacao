@@ -169,6 +169,7 @@ function updateChoice(ballotId,candidateId,checked,isSpecial,mode,categoryId){
     const ballot=catalog.find(b=>Number(b.id)===Number(ballotId));
     if(ballot?.selection_mode==="by_category"){
       (ballot.candidates||[]).filter(c=>String(c.category_id)===String(categoryId)).forEach(c=>set.delete(Number(c.id)));
+      if(Number(ballotId)===4)set.delete(-Number(categoryId));
     }else{
       set.clear();
     }
@@ -181,6 +182,7 @@ function updateChoice(ballotId,candidateId,checked,isSpecial,mode,categoryId){
       const special=(ballot?.candidates||[]).find(c=>c.is_special_all);
       if(special)set.delete(Number(special.id));
       if([5,6].includes(Number(ballotId)))set.delete(0); // VOTO NULO: opção exclusiva
+      if(Number(ballotId)===4&&categoryId!=null)set.delete(-Number(categoryId));
       set.add(candidateId);
     }else set.delete(candidateId);
   }
@@ -281,7 +283,27 @@ function renderBallots(){
           const selected=selectedFor(ballot.id).has(Number(c.id));
           list.append(createChoice(ballot,c,max===1?"single":"multiple",!canVote||(reachedLimit&&!selected)));
         });
-        section.append(list);body.append(section);
+        section.append(list);
+        if(Number(ballot.id)===4){
+          const nullId=-Number(category.id);
+          const selectedNull=selectedFor(4).has(nullId);
+          const nullButton=make("button","","VOTO NULO — "+category.title);
+          nullButton.type="button";
+          nullButton.disabled=!canVote;
+          nullButton.setAttribute("aria-pressed",String(selectedNull));
+          nullButton.style.cssText="margin-top:12px;background:"+(selectedNull?"#8b1e2d":"#eef2f7")+";color:"+(selectedNull?"#fff":"#8b1e2d")+";border:2px solid #8b1e2d;font-weight:700";
+          nullButton.addEventListener("click",()=>{
+            const set=selectedFor(4);
+            const wasSelected=set.has(nullId);
+            (ballot.candidates||[]).filter(c=>Number(c.category_id)===Number(category.id)).forEach(c=>set.delete(Number(c.id)));
+            set.delete(nullId);
+            if(!wasSelected)set.add(nullId);
+            renderBallots();
+          });
+          section.append(nullButton);
+          section.append(make("p","muted","O voto nulo vale apenas para esta representação e substitui todas as escolhas dela."));
+        }
+        body.append(section);
       });
     }else{
       const section=make("section","category");
@@ -364,12 +386,15 @@ function validateSelection(ballot,ids){
     for(const cat of (ballot.categories||[])){
       const count=selected.filter(c=>String(c.category_id)===String(cat.id)).length;
       const min=Number(cat.min_choices||0),max=Number(cat.max_choices||0);
+      const isCategoryNull=Number(ballot.id)===4&&ids.includes(-Number(cat.id));
+      if(isCategoryNull&&count===0)continue;
       if(count<min||count>max){
         const quantidade=min===max?"exatamente "+max:("de "+min+" até "+max);
         return "Na categoria \""+cat.title+"\", escolha "+quantidade+" opção(ões). Você marcou "+count+". Confira antes de continuar.";
       }
     }
     if(selected.some(c=>c.category_id===null||c.category_id===undefined))return "Há uma opção fora das categorias desta cédula.";
+    if(Number(ballot.id)===4&&ids.some(id=>id<0&&!((ballot.categories||[]).some(cat=>-Number(cat.id)===id))))return "Voto nulo de categoria inválido.";
   }
   return "";
 }
