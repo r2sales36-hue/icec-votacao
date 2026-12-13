@@ -388,6 +388,7 @@ function validateSelection(ballot,ids){
       const min=Number(cat.min_choices||0),max=Number(cat.max_choices||0);
       const isCategoryNull=Number(ballot.id)===4&&ids.includes(-Number(cat.id));
       if(isCategoryNull&&count===0)continue;
+      if(isCategoryNull&&count>0)return "VOTO NULO não pode ser combinado com nomes na categoria "+cat.title+".";
       if(count<min||count>max){
         const quantidade=min===max?"exatamente "+max:("de "+min+" até "+max);
         return "Na categoria \""+cat.title+"\", escolha "+quantidade+" opção(ões). Você marcou "+count+". Confira antes de continuar.";
