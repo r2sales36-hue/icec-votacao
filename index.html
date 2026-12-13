@@ -237,7 +237,13 @@ function renderBallots(){
     if(categories.length){
       categories.forEach(category=>{
         const section=make("section","category");
-        section.append(make("h3","",category.title||"Categoria"));
+        // Cédula 4: mostrar a sigla CEP por extenso na própria cédula.
+        const categoryTitle=String(category.title||"Categoria");
+        const isCepCategory=Number(ballot.id)===4&&/\bCEP\b/i.test(categoryTitle);
+        const visibleCategoryTitle=isCepCategory
+          ?categoryTitle.replace(/\bCEP\b(?!\s*\()/i,"CEP (COMISSÃO ELEITORAL PERMANENTE)")
+          :categoryTitle;
+        section.append(make("h3","",visibleCategoryTitle));
         const min=Number(category.min_choices||0),max=Number(category.max_choices||0);
         section.append(make("p","rule",min===max?"Escolha exatamente "+max+" opção(ões).":"Escolha de "+min+" até "+max+" opções."));
         const list=make("div","choices");
