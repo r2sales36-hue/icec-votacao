@@ -198,7 +198,7 @@ function createChoice(ballot,candidate,mode,disabled){
   label.append(input);
   label.append(document.createTextNode(candidate.display_name||"Opção sem nome"));
   if(candidate.is_special_all){
-    label.append(make("span","tag","EXCLUSIVO"));
+    if(Number(ballot.id)!==6)label.append(make("span","tag","EXCLUSIVO"));
     if(Number(ballot.id)===6){
       label.style.cssText="background:#17365d;color:#fff;border-color:#0d2542;font-weight:700";
       const tag=label.querySelector(".tag");
