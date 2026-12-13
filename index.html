@@ -237,6 +237,11 @@ function renderBallots(){
       cpecInfo.style.cssText="font-weight:700;color:#17365d;margin:10px 0 0;font-size:14px";
       head.append(cpecInfo);
     }
+    if(Number(ballot.id)===2){
+      const mealInfo=make("p","rule","MEAL = MESA EXECUTIVA ADMINISTRATIVA LOCAL");
+      mealInfo.style.cssText="font-weight:700;color:#17365d;margin:10px 0 0;font-size:14px";
+      head.append(mealInfo);
+    }
     card.append(head);
     const body=make("div","ballot-body");
     const done=submittedIds.has(Number(ballot.id));
