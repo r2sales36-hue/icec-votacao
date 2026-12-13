@@ -312,7 +312,7 @@ function renderBallots(){
       const list=make("div","choices");
       candidates.forEach(c=>list.append(createChoice(ballot,c,mode,!canVote)));
       section.append(list);body.append(section);
-      if([5,6].includes(Number(ballot.id))){
+      if([3,5,6].includes(Number(ballot.id))){
         const nullButton=make("button","","VOTO NULO — NÃO VOTAR EM NENHUM CANDIDATO");
         nullButton.type="button";
         nullButton.disabled=!canVote;
@@ -325,7 +325,7 @@ function renderBallots(){
           renderBallots();
         });
         body.append(nullButton);
-        body.append(make("p","small","O voto nulo é exclusivo: não pode ser combinado com nomes nem com a opção TODOS."));
+        body.append(make("p","small",Number(ballot.id)===3?"O voto nulo não pode ser combinado com o voto em candidato.":"O voto nulo é exclusivo: não pode ser combinado com nomes nem com a opção TODOS."));
       }
     }
 
@@ -376,7 +376,7 @@ function renderBallots(){
 }
 
 function validateSelection(ballot,ids){
-  if([5,6].includes(Number(ballot.id))&&ids.length===1&&ids[0]===0)return "";
+  if([3,5,6].includes(Number(ballot.id))&&ids.length===1&&ids[0]===0)return "";
   if(!ids.length)return "Selecione pelo menos uma opção.";
   const candidates=ballot.candidates||[];
   const selected=candidates.filter(c=>ids.includes(Number(c.id)));
@@ -493,7 +493,7 @@ async function submitBallot(ballot){
   const ids=[...selectedFor(ballot.id)];
   const problem=validateSelection(ballot,ids);
   if(problem){await avisoEscolhasICEC(problem);return;}
-  const isNullVote=[5,6].includes(Number(ballot.id))&&ids.length===1&&ids[0]===0;
+  const isNullVote=[3,5,6].includes(Number(ballot.id))&&ids.length===1&&ids[0]===0;
   if(!await confirmarVotoICEC(isNullVote?ballot.title+" — VOTO NULO":ballot.title))return;
   if(busy||!codeIsValid||electionStatus!=="open"||submittedIds.has(Number(ballot.id)))return;
   // Desbloquear áudio pelo gesto do eleitor, mas tocar somente após confirmação do servidor.
