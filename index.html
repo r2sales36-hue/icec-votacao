@@ -180,6 +180,7 @@ function updateChoice(ballotId,candidateId,checked,isSpecial,mode,categoryId){
       const ballot=catalog.find(b=>Number(b.id)===Number(ballotId));
       const special=(ballot?.candidates||[]).find(c=>c.is_special_all);
       if(special)set.delete(Number(special.id));
+      if(Number(ballotId)===6)set.delete(0); // VOTO NULO: opção exclusiva
       set.add(candidateId);
     }else set.delete(candidateId);
   }
@@ -196,7 +197,14 @@ function createChoice(ballot,candidate,mode,disabled){
   input.addEventListener("change",()=>updateChoice(Number(ballot.id),Number(candidate.id),input.checked,!!candidate.is_special_all,mode,candidate.category_id));
   label.append(input);
   label.append(document.createTextNode(candidate.display_name||"Opção sem nome"));
-  if(candidate.is_special_all)label.append(make("span","tag","EXCLUSIVO"));
+  if(candidate.is_special_all){
+    label.append(make("span","tag","EXCLUSIVO"));
+    if(Number(ballot.id)===6){
+      label.style.cssText="background:#17365d;color:#fff;border-color:#0d2542;font-weight:700";
+      const tag=label.querySelector(".tag");
+      if(tag)tag.style.cssText="background:#dce8f5;color:#17365d";
+    }
+  }
   return label;
 }
 
@@ -248,7 +256,10 @@ function renderBallots(){
     const canVote=!busy&&codeIsValid&&electionStatus==="open"&&!done&&ballot.enabled!==false;
     const categories=Array.isArray(ballot.categories)?ballot.categories:[];
     const candidates=Array.isArray(ballot.candidates)?[...ballot.candidates]:[];
-    candidates.sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
+    if(Number(ballot.id)===6){
+      candidates.sort((a,b)=>Number(!!a.is_special_all)-Number(!!b.is_special_all)
+        ||String(a.display_name||"").localeCompare(String(b.display_name||""),"pt-BR",{sensitivity:"base"}));
+    }else candidates.sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
 
     if(categories.length){
       categories.forEach(category=>{
@@ -279,6 +290,21 @@ function renderBallots(){
       const list=make("div","choices");
       candidates.forEach(c=>list.append(createChoice(ballot,c,mode,!canVote)));
       section.append(list);body.append(section);
+      if(Number(ballot.id)===6){
+        const nullButton=make("button","","VOTO NULO — NÃO VOTAR EM NENHUM CANDIDATO");
+        nullButton.type="button";
+        nullButton.disabled=!canVote;
+        nullButton.setAttribute("aria-pressed",String(selectedFor(6).has(0)));
+        nullButton.style.cssText="margin-top:14px;background:"+(selectedFor(6).has(0)?"#8b1e2d":"#eef2f7")+";color:"+(selectedFor(6).has(0)?"#fff":"#8b1e2d")+";border:2px solid #8b1e2d;font-weight:700";
+        nullButton.addEventListener("click",()=>{
+          const selected=selectedFor(6),wasSelected=selected.has(0);
+          selected.clear();
+          if(!wasSelected)selected.add(0);
+          renderBallots();
+        });
+        body.append(nullButton);
+        body.append(make("p","small","O voto nulo é exclusivo: não pode ser combinado com nomes nem com a opção TODOS."));
+      }
     }
 
     if(done){body.append(make("div","done","Voto desta cédula já recebido."));}
@@ -328,6 +354,7 @@ function renderBallots(){
 }
 
 function validateSelection(ballot,ids){
+  if(Number(ballot.id)===6&&ids.length===1&&ids[0]===0)return "";
   if(!ids.length)return "Selecione pelo menos uma opção.";
   const candidates=ballot.candidates||[];
   const selected=candidates.filter(c=>ids.includes(Number(c.id)));
@@ -440,14 +467,15 @@ async function submitBallot(ballot){
   const ids=[...selectedFor(ballot.id)];
   const problem=validateSelection(ballot,ids);
   if(problem){await avisoEscolhasICEC(problem);return;}
-  if(!await confirmarVotoICEC(ballot.title))return;
+  const isNullVote=Number(ballot.id)===6&&ids.length===1&&ids[0]===0;
+  if(!await confirmarVotoICEC(isNullVote?ballot.title+" — VOTO NULO":ballot.title))return;
   if(busy||!codeIsValid||electionStatus!=="open"||submittedIds.has(Number(ballot.id)))return;
   // Desbloquear áudio pelo gesto do eleitor, mas tocar somente após confirmação do servidor.
   const lastPendingBallot=electionPhase==="stage2"&&Number(ballot.id)===6;
   if(lastPendingBallot)prepareCompletionSound();
   busy=true; syncControls(); renderBallots();
   try{
-    const result=await memberRequest({action:"submit_vote",code:memberCode,ballot_id:Number(ballot.id),candidate_ids:ids});
+    const result=await memberRequest({action:"submit_vote",code:memberCode,ballot_id:Number(ballot.id),candidate_ids:isNullVote?[]:ids});
     if(result.accepted!==true)throw new Error("O servidor não confirmou o recebimento.");
     submittedIds.add(Number(ballot.id));selections[ballot.id]=new Set();
     const finishedAll=electionPhase==="stage2"&&submittedIds.has(6);
