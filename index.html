@@ -226,6 +226,12 @@ function renderBallots(){
     const head=make("div","ballot-head");
     head.append(make("h3","","Cédula "+ballot.id+" — "+(ballot.title||"Sem título")));
     if(ballot.description)head.append(make("p","muted",ballot.description));
+    // Cédula 4: legenda fixa, independente de como a categoria chega do catálogo.
+    if(Number(ballot.id)===4){
+      const cepInfo=make("p","rule","CEP = COMISSÃO ELEITORAL PERMANENTE");
+      cepInfo.style.cssText="font-weight:700;color:#17365d;margin:10px 0 0;font-size:14px";
+      head.append(cepInfo);
+    }
     card.append(head);
     const body=make("div","ballot-body");
     const done=submittedIds.has(Number(ballot.id));
