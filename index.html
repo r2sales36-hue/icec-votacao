@@ -77,8 +77,7 @@ function playCompletionSound(){
 }
 // Fogos festivos apenas após a confirmação da sexta cédula.
 function showCompletionFireworks(){
-  // Overlay visível mesmo quando o dispositivo solicita redução de movimento.
-  const reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Comemoração explicitamente solicitada na urna: reproduz fogos também no Chrome do computador.
   const previous=document.getElementById("icec-fireworks-overlay");
   if(previous)previous.remove();
   const overlay=document.createElement("div");
@@ -92,8 +91,6 @@ function showCompletionFireworks(){
   overlay.append(banner);
   document.body.append(overlay);
   const finish=()=>{overlay.remove();};
-  // Dispositivos com redução de movimento exibem somente o painel de parabéns.
-  if(reduced){window.setTimeout(finish,4200);return;}
   try{
     const canvas=document.createElement("canvas");
     canvas.setAttribute("aria-hidden","true");
