@@ -232,6 +232,11 @@ function renderBallots(){
       cepInfo.style.cssText="font-weight:700;color:#17365d;margin:10px 0 0;font-size:14px";
       head.append(cepInfo);
     }
+    if(Number(ballot.id)===3){
+      const cpecInfo=make("p","rule","CPEC = COMISSÃO PERMANENTE DE PRESTAÇÃO DE CONTAS");
+      cpecInfo.style.cssText="font-weight:700;color:#17365d;margin:10px 0 0;font-size:14px";
+      head.append(cpecInfo);
+    }
     card.append(head);
     const body=make("div","ballot-body");
     const done=submittedIds.has(Number(ballot.id));
