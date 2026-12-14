@@ -7,7 +7,17 @@
 <title>ICEC VOTAÇÃO - Oficial V1</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1f4f8;color:#172033}main{max-width:900px;margin:auto}header{background:#17365d;color:#fff;padding:22px;border-radius:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:25px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 9px}.card{background:#fff;padding:19px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0000000c}.muted{color:#64748b;font-size:14px}.status{padding:12px;border-radius:8px;background:#edf3fa;margin:10px 0}.success{color:#17633b}.error{color:#b42318}.closed{background:#fff4e5;color:#8a4b08}.open{background:#e5f6eb;color:#17633b}input,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;font-size:15px}input{border:1px solid #cbd5e1}button{border:0;background:#1d5fa7;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.ballot{border:1px solid #dbe3ed;border-radius:10px;margin:14px 0;overflow:hidden}.ballot-head{background:#edf3fa;padding:14px}.ballot-head p{margin:7px 0 0}.ballot-head h3{color:#000;font-size:clamp(18.2px,3.15vw,25.2px);text-align:center;font-weight:900;line-height:1.2;text-transform:uppercase;margin:0 0 10px}.ballot-body .category h3{color:#000;font-size:clamp(14.7px,2.45vw,18.9px);text-align:center;font-weight:800;line-height:1.3;text-transform:uppercase;margin:0 0 12px}.ballot-body{padding:14px}.category{border-top:1px solid #e2e8f0;padding:13px 0}.category:first-child{border-top:0}.rule{font-size:13px;color:#52657a;margin:0 0 10px}.ballot-body .rule{font-size:clamp(18px,2.5vw,21px);font-weight:800;color:#b91c1c;text-transform:uppercase;line-height:1.45;letter-spacing:.3px;margin:4px 0 14px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px}.choice{display:flex;align-items:flex-start;gap:9px;background:#f7f9fc;border:1px solid #e2e8f0;padding:10px;border-radius:7px;font-size:14px;line-height:1.35}.choice input{width:auto;margin:2px 0 0;flex:0 0 auto}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#d9f2e3;color:#17633b;margin-left:6px}.done{background:#e5f6eb;color:#17633b;padding:9px;border-radius:7px;font-weight:bold;margin-top:10px}.ballot-actions{margin-top:12px}.small{font-size:12px;color:#64748b}.hidden{display:none!important}@media(max-width:600px){body{padding:9px}.card{padding:14px}header{padding:18px}}
+*{box-sizing:border-box}body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1f4f8;color:#172033}main{max-width:900px;margin:auto}header{background:#17365d;color:#fff;padding:22px;border-radius:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:25px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 9px}.card{background:#fff;padding:19px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0000000c}.muted{color:#64748b;font-size:14px}.status{padding:12px;border-radius:8px;background:#edf3fa;margin:10px 0}.success{color:#17633b}.error{color:#b42318}.closed{background:#fff4e5;color:#8a4b08}.open{background:#e5f6eb;color:#17633b}input,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;font-size:15px}input{border:1px solid #cbd5e1}button{border:0;background:#1d5fa7;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.ballot{border:1px solid #dbe3ed;border-radius:10px;margin:14px 0;overflow:hidden}.ballot-head{background:#edf3fa;padding:14px}.ballot-head p{margin:7px 0 0}.ballot-head h3{color:#000;font-size:clamp(18.2px,3.15vw,25.2px);text-align:center;font-weight:900;line-height:1.2;text-transform:uppercase;margin:0 0 10px}.ballot-body .category h3{color:#000;font-size:clamp(14.7px,2.45vw,18.9px);text-align:center;font-weight:800;line-height:1.3;text-transform:uppercase;margin:0 0 12px}.ballot-body{padding:14px}.category{border-top:1px solid #e2e8f0;padding:13px 0}.category:first-child{border-top:0}.rule{font-size:13px;color:#52657a;margin:0 0 10px}.ballot-body .rule{font-size:clamp(18px,2.5vw,21px);font-weight:800;color:#b91c1c;text-transform:uppercase;line-height:1.45;letter-spacing:.3px;margin:4px 0 14px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.choices{grid-template-columns:1fr}}
+.choice:not(.special){flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:8px;min-width:0;padding:12px}
+.choice-photo{width:105px;height:125px;object-fit:cover;object-position:center top;border-radius:8px;border:1px solid #d5dee9;background:#e9eff6}
+.choice-photo-missing{display:flex;align-items:center;justify-content:center;color:#64748b;font-size:11px}
+.choice-name{font-weight:800;font-size:15px;color:#17365d;overflow-wrap:anywhere}
+.choice-select{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;padding:10px;border-radius:7px;background:#e3edf8;font-weight:800;color:#17365d;font-size:13px}
+.choice-select input{margin:0;flex:0 0 auto}
+.choice:has(.choice-select input:checked){background:#e6f4ed;border-color:#208253}
+.choice.special{grid-column:1/-1}.choice{display:flex;align-items:flex-start;gap:9px;background:#f7f9fc;border:1px solid #e2e8f0;padding:10px;border-radius:7px;font-size:14px;line-height:1.35}.choice input{width:auto;margin:2px 0 0;flex:0 0 auto}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#d9f2e3;color:#17633b;margin-left:6px}.done{background:#e5f6eb;color:#17633b;padding:9px;border-radius:7px;font-weight:bold;margin-top:10px}.ballot-actions{margin-top:12px}.small{font-size:12px;color:#64748b}.hidden{display:none!important}@media(max-width:600px){body{padding:9px}.card{padding:14px}header{padding:18px}}
 
 .icec-brand{display:block;width:112px;height:112px;object-fit:contain;border-radius:10px;margin:0 0 14px} @media(max-width:600px){.icec-brand{width:86px;height:86px}} #reportPrint .icec-print-logo{width:26mm;height:26mm;object-fit:contain;display:block;margin:0 0 4mm}
 
@@ -206,15 +216,24 @@ function createChoice(ballot,candidate,mode,disabled){
   input.checked=selectedFor(ballot.id).has(Number(candidate.id));
   input.disabled=disabled;
   input.addEventListener("change",()=>updateChoice(Number(ballot.id),Number(candidate.id),input.checked,!!candidate.is_special_all,mode,candidate.category_id));
-  label.append(input);
-  label.append(document.createTextNode(candidate.display_name||"Opção sem nome"));
   if(candidate.is_special_all){
+    label.classList.add("special");
+    label.append(input,document.createTextNode(candidate.display_name||"TODOS"));
     if(![1,5,6].includes(Number(ballot.id)))label.append(make("span","tag","EXCLUSIVO"));
     if([1,5,6].includes(Number(ballot.id))){
       label.style.cssText="background:#17365d;color:#fff;border-color:#0d2542;font-weight:700";
       const tag=label.querySelector(".tag");
       if(tag)tag.style.cssText="background:#dce8f5;color:#17365d";
     }
+  }else{
+    if(candidate.photo_url && typeof candidate.photo_url==="string" && candidate.photo_url.startsWith("https://pgiltkerytqbhwehorai.supabase.co/storage/v1/object/public/icec-candidate-photos/")){
+      const photo=document.createElement("img");photo.className="choice-photo";photo.alt="Fotografia de "+(candidate.display_name||"candidato");
+      photo.loading="lazy";photo.referrerPolicy="no-referrer";photo.src=candidate.photo_url;
+      photo.onerror=()=>{photo.replaceWith(make("div","choice-photo choice-photo-missing","SEM FOTO"));};
+      label.append(photo);
+    }else label.append(make("div","choice-photo choice-photo-missing","SEM FOTO"));
+    label.append(make("span","choice-name",candidate.display_name||"Opção sem nome"));
+    const select=make("span","choice-select");select.append(input,document.createTextNode("SELECIONAR"));label.append(select);
   }
   return label;
 }
