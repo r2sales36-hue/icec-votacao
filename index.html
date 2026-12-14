@@ -7,7 +7,7 @@
 <title>ICEC VOTAÇÃO - Oficial V1</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1f4f8;color:#172033}main{max-width:900px;margin:auto}header{background:#17365d;color:#fff;padding:22px;border-radius:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:25px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 9px}.card{background:#fff;padding:19px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0000000c}.muted{color:#64748b;font-size:14px}.status{padding:12px;border-radius:8px;background:#edf3fa;margin:10px 0}.success{color:#17633b}.error{color:#b42318}.closed{background:#fff4e5;color:#8a4b08}.open{background:#e5f6eb;color:#17633b}input,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;font-size:15px}input{border:1px solid #cbd5e1}button{border:0;background:#1d5fa7;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.ballot{border:1px solid #dbe3ed;border-radius:10px;margin:14px 0;overflow:hidden}.ballot-head{background:#edf3fa;padding:14px}.ballot-head p{margin:7px 0 0}.ballot-head h3{color:#000;font-size:clamp(18.2px,3.15vw,25.2px);text-align:center;font-weight:900;line-height:1.2;text-transform:uppercase;margin:0 0 10px}.ballot-body .category h3{color:#000;font-size:clamp(14.7px,2.45vw,18.9px);text-align:center;font-weight:800;line-height:1.3;text-transform:uppercase;margin:0 0 12px}.ballot-body{padding:14px}.category{border-top:1px solid #e2e8f0;padding:13px 0}.category:first-child{border-top:0}.rule{font-size:13px;color:#52657a;margin:0 0 10px}.ballot-body .rule{font-size:clamp(18px,2.5vw,21px);font-weight:800;color:#b91c1c;text-align:center;text-transform:uppercase;line-height:1.45;letter-spacing:.3px;margin:4px 0 14px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+*{box-sizing:border-box}body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1f4f8;color:#172033}main{max-width:900px;margin:auto}header{background:#17365d;color:#fff;padding:22px;border-radius:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:25px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 9px}.card{background:#fff;padding:19px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0000000c}.muted{color:#64748b;font-size:14px}.status{padding:12px;border-radius:8px;background:#edf3fa;margin:10px 0}.success{color:#17633b}.error{color:#b42318}.closed{background:#fff4e5;color:#8a4b08}.open{background:#e5f6eb;color:#17633b}input,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;font-size:15px}input{border:1px solid #cbd5e1}button{border:0;background:#1d5fa7;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.ballot{border:1px solid #dbe3ed;border-radius:10px;margin:14px 0;overflow:hidden}.ballot-head{background:#edf3fa;padding:14px}.ballot-head p{margin:7px 0 0}.ballot-head h3{color:#000;font-size:clamp(18.2px,3.15vw,25.2px);text-align:center;font-weight:900;line-height:1.2;text-transform:uppercase;margin:0 0 10px}.ballot-body .category h3{color:#000;font-size:clamp(14.7px,2.45vw,18.9px);text-align:center;font-weight:800;line-height:1.3;text-transform:uppercase;margin:0 0 12px}.ballot-body{padding:14px}.category{border-top:1px solid #e2e8f0;padding:13px 0}.category:first-child{border-top:0}.rule{font-size:13px;color:#52657a;margin:0 0 10px}.ballot-body .rule{display:block;width:100%;font-size:clamp(18px,2.5vw,21px);font-weight:800;color:#b91c1c;text-align:center!important;text-transform:uppercase;line-height:1.45;letter-spacing:.3px;margin:4px 0 14px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:760px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.choices{grid-template-columns:1fr}}
 .choice:not(.special){flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:8px;min-width:0;padding:12px}
@@ -238,6 +238,8 @@ function createChoice(ballot,candidate,mode,disabled){
   return label;
 }
 
+
+function makeVotingRule(text){const p=make("p","rule",text);p.style.textAlign="center";p.style.width="100%";p.style.display="block";return p;}
 function renderBallots(){
   const container=el("ballotList");container.replaceChildren();
   const completed=catalog.filter(b=>submittedIds.has(Number(b.id))).length;
@@ -302,7 +304,7 @@ function renderBallots(){
           :categoryTitle;
         section.append(make("h3","",visibleCategoryTitle));
         const min=Number(category.min_choices||0),max=Number(category.max_choices||0);
-        section.append(make("p","rule",min===max?"Escolha exatamente "+max+" opção(ões).":"Escolha de "+min+" até "+max+" opções."));
+        section.append(makeVotingRule(min===max?"Escolha exatamente "+max+" opção(ões).":"Escolha de "+min+" até "+max+" opções."));
         const list=make("div","choices");
         // Cédula 4, Representante da Membresia: após duas escolhas, bloquear as demais.
         const selectedCount=[...selectedFor(ballot.id)].filter(id=>candidates.some(c=>Number(c.id)===id&&String(c.category_id)===String(category.id))).length;
@@ -337,7 +339,7 @@ function renderBallots(){
       const section=make("section","category");
       section.append(make("h3","","Candidatos e opções"));
       const instruction=Number(ballot.id)===3?"Escolha apenas um candidato ou voto nulo.":Number(ballot.id)===1?"Escolha um ou mais candidatos, ou selecione TODOS ou VOTO NULO.":Number(ballot.id)===5||Number(ballot.id)===6?"Escolha um ou mais candidatos, ou selecione TODOS ou VOTO NULO.":"";
-      if(instruction)section.append(make("p","rule",instruction));
+      if(instruction)section.append(makeVotingRule(instruction));
       const mode=ballot.selection_mode==="single"?"single":"multiple";
       const list=make("div","choices");
       candidates.forEach(c=>list.append(createChoice(ballot,c,mode,!canVote)));
