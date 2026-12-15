@@ -338,7 +338,7 @@ function renderBallots(){
     }else{
       const section=make("section","category");
       section.append(make("h3","","Candidatos e opções"));
-      const instruction=Number(ballot.id)===3?"Escolha apenas um candidato ou voto nulo.":Number(ballot.id)===1?"Escolha um ou mais candidatos, ou selecione TODOS, ou VOTO NULO.":Number(ballot.id)===6?"Escolha um ou mais candidatos, ou selecione TODOS, ou VOTO NULO.":Number(ballot.id)===5?"Escolha um ou mais candidatos, ou selecione TODOS ou VOTO NULO.":"";
+      const instruction=Number(ballot.id)===3?"Escolha apenas um candidato ou voto nulo.":Number(ballot.id)===1?"Escolha um ou mais candidatos, ou selecione TODOS, ou VOTO NULO.":Number(ballot.id)===6?"Escolha um ou mais candidatos, ou selecione TODOS, ou VOTO NULO.":Number(ballot.id)===5?"Escolha um ou mais candidatos, ou selecione TODOS, ou VOTO NULO.":"";
       if(instruction)section.append(makeVotingRule(instruction));
       const mode=ballot.selection_mode==="single"?"single":"multiple";
       const list=make("div","choices");
