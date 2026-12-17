@@ -246,14 +246,14 @@ function makeVotingRule(text){const p=make("p","rule",text);p.style.textAlign="c
 function renderBallots(){
   const container=el("ballotList");container.replaceChildren();
   const completed=catalog.filter(b=>submittedIds.has(Number(b.id))).length;
-  el("progress").textContent=codeIsValid&&sequentialEnabled ? ("Cédula liberada: "+(activeBallotId||"aguardando")+". "+(submittedIds.has(activeBallotId)?"Seu voto foi recebido. Aguarde a próxima liberação.":"Vote apenas na cédula atual.")) : codeIsValid ? (completed===catalog.length ? (electionPhase==="stage1"?"Primeira etapa concluída: cinco cédulas recebidas. Aguarde a abertura da Junta Diaconal.":"Votação concluída! Cédula 6 recebida.") : completed+" de "+catalog.length+" cédulas desta etapa recebidas.") : "";
+  el("progress").textContent=codeIsValid&&sequentialEnabled ? ("Cédula liberada: "+(activeBallotId||"aguardando")+". "+(submittedIds.has(activeBallotId)?(activeBallotId===6?"Seu voto na última cédula foi registrado. Votação concluída!":"Seu voto foi recebido. Aguarde a próxima liberação."):"Vote apenas na cédula atual.")) : codeIsValid ? (completed===catalog.length ? (electionPhase==="stage1"?"Primeira etapa concluída: cinco cédulas recebidas. Aguarde a abertura da Junta Diaconal.":"Votação concluída! Cédula 6 recebida.") : completed+" de "+catalog.length+" cédulas desta etapa recebidas.") : "";
   if(!catalog.length){container.append(make("p","error","Não foi possível carregar as cédulas."));return;}
   // Exibir somente a primeira cédula ainda não enviada, na ordem 1 a 6.
   const activeIndex=codeIsValid?(sequentialEnabled
     ?catalog.findIndex(b=>Number(b.id)===activeBallotId)
     :catalog.findIndex(b=>!submittedIds.has(Number(b.id)))):-1;
   if(codeIsValid&&sequentialEnabled&&activeIndex>=0&&submittedIds.has(activeBallotId)){
-    container.append(make("div","done sequential-wait","Seu voto na cédula "+activeBallotId+" foi registrado. Aguarde o administrador liberar a próxima cédula."));
+    container.append(make("div","done sequential-wait",activeBallotId===6?"Seu voto na cédula 6 foi registrado com sucesso! Sua votação está concluída. Obrigado por participar.":"Seu voto na cédula "+activeBallotId+" foi registrado. Aguarde o administrador liberar a próxima cédula."));
     return;
   }
   if(codeIsValid&&activeIndex===-1){
